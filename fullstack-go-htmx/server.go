@@ -28,10 +28,10 @@ func NewCarServer(store Store) *CarServer {
 	c.store = store
 
 	server := http.NewServeMux()
-	server.HandleFunc("GET /cars", http.HandlerFunc(c.carsHandler))
-	server.HandleFunc("/car/", http.HandlerFunc(c.carHandler))
-	server.HandleFunc("POST /car", http.HandlerFunc(c.carHandler))
-	server.HandleFunc("DELETE /car", http.HandlerFunc(c.carHandler))
+	server.HandleFunc("GET /api/cars", http.HandlerFunc(c.carsHandler))
+	server.HandleFunc("/api/car/", http.HandlerFunc(c.carHandler))
+	server.HandleFunc("POST /api/car", http.HandlerFunc(c.carHandler))
+	server.HandleFunc("DELETE /api/car", http.HandlerFunc(c.carHandler))
 
 	c.Handler = server
 
@@ -44,7 +44,7 @@ func (c *CarServer) carsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *CarServer) carHandler(w http.ResponseWriter, r *http.Request) {
-	vin := strings.TrimPrefix(r.URL.Path, "/car/")
+	vin := strings.TrimPrefix(r.URL.Path, "/api/car/")
 
 	switch r.Method {
 	case http.MethodGet:

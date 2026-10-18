@@ -44,7 +44,7 @@ func TestGETCar(t *testing.T) {
 
 		got := getCarFromResponse(response.Body)
 		want := types.Car{Vin: "123", Brand: "Seat", Model: "Leon", Year: "2010"}
-		fmt.Println(got)
+
 		assertContentType(t, response)
 		assertCar(t, got, want)
 		assertResponseCode(t, response.Code, http.StatusOK)
@@ -133,23 +133,23 @@ func TestDELETECar(t *testing.T) {
 }
 
 func newDeleteCarRequest(vin string) (request *http.Request) {
-	request, _ = http.NewRequest(http.MethodDelete, fmt.Sprintf("/car/%s", vin), nil)
+	request, _ = http.NewRequest(http.MethodDelete, fmt.Sprintf("/api/car/%s", vin), nil)
 	return
 }
 
 func newPostCarRequest(car types.Car) (request *http.Request) {
 	body, _ := json.Marshal(car)
-	request, _ = http.NewRequest(http.MethodPost, "/car", bytes.NewBuffer(body))
+	request, _ = http.NewRequest(http.MethodPost, "/api/car", bytes.NewBuffer(body))
 	return
 }
 
 func newCarRequest(vin string) (request *http.Request) {
-	request, _ = http.NewRequest(http.MethodGet, fmt.Sprintf("/car/%s", vin), nil)
+	request, _ = http.NewRequest(http.MethodGet, fmt.Sprintf("/api/car/%s", vin), nil)
 	return
 }
 
 func newCarsRequest() (request *http.Request) {
-	request, _ = http.NewRequest(http.MethodGet, "/cars", nil)
+	request, _ = http.NewRequest(http.MethodGet, "/api/cars", nil)
 	return
 }
 
