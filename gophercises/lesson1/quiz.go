@@ -28,7 +28,7 @@ func getRecords(file io.Reader) (records [][]string, err error) {
 	reader := csv.NewReader(file)
 	records, err = reader.ReadAll()
 	if err != nil {
-		return nil, fmt.Errorf("%v: %v", ErrReadRecords, err)
+		return nil, err
 	}
 
 	if len(records) > 1 {
@@ -76,6 +76,11 @@ func runQuiz(records [][]string, limit time.Duration, in io.Reader, out io.Write
 	return
 }
 
+func exit(mine error, original error) {
+	fmt.Fprintf(os.Stderr, "%v: %v\n", mine, original)
+	os.Exit(1)
+}
+
 func main() {
 
 	file := flag.String("csv", "problems.csv", "a csv file in the format of (question,answer)")
@@ -86,15 +91,13 @@ func main() {
 
 	openedFile, err := os.Open(*file)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%v: %v\n", ErrOpenFile, err)
-		os.Exit(1)
+		exit(ErrOpenFile, err)
 	}
 	defer openedFile.Close()
 
 	records, err := getRecords(openedFile)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%v\n", err)
-		os.Exit(1)
+		exit(ErrReadRecords, err)
 	}
 
 	if *shuffle {
