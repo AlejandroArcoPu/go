@@ -45,25 +45,35 @@ func shuffleRecords(records [][]string) [][]string {
 	return records
 }
 
-func runQuiz(quizStatus chan string, correct chan int, records [][]string) {
+func runQuiz(records [][]string, limit time.Duration, in io.Reader, out io.Writer) (reason string, score int) {
 
-	var (
-		correctAnswer int
-	)
+	status, correct := make(chan string, 1), make(chan int, 1)
 
-	correct <- 0
-	for i, record := range records {
-		p, userAnswer := problem{record[0], record[1]}, ""
-		fmt.Fprintf(os.Stdout, "Problem #%d: %s = ", i+1, p.question)
-		fmt.Fscan(os.Stdin, &userAnswer)
-		if strings.EqualFold(strings.TrimSpace(userAnswer), strings.TrimSpace(p.answer)) {
-			correctAnswer = <-correct
-			correctAnswer++
-			correct <- correctAnswer
+	go func() {
+		correct <- 0
+
+		for i, record := range records {
+			p, userAnswer := problem{record[0], record[1]}, ""
+			fmt.Fprintf(out, "Problem #%d: %s = ", i+1, p.question)
+			fmt.Fscan(in, &userAnswer)
+			if strings.EqualFold(strings.TrimSpace(userAnswer), strings.TrimSpace(p.answer)) {
+				score = <-correct
+				score++
+				correct <- score
+			}
 		}
-	}
 
-	quizStatus <- "Well done!"
+		status <- "Well done!"
+	}()
+
+	select {
+	case reason = <-status:
+	case <-time.After(limit):
+		reason = "Time's up!"
+	}
+	score = <-correct
+
+	return
 }
 
 func main() {
@@ -94,17 +104,7 @@ func main() {
 	fmt.Println("Press ENTER to start the timer quiz")
 	bufio.NewReader(os.Stdin).ReadBytes('\n')
 
-	quizStatus := make(chan string, 1)
-	correct := make(chan int, 1)
-	reason, correctAnswer := "", 0
+	reason, score := runQuiz(records, time.Duration(*limit)*time.Second, os.Stdin, os.Stdout)
 
-	go runQuiz(quizStatus, correct, records)
-
-	select {
-	case reason = <-quizStatus:
-	case <-time.After(time.Duration(*limit) * time.Second):
-		reason = "Time's up!"
-	}
-	correctAnswer = <-correct
-	fmt.Printf("%s You score %d out of %d.\n", reason, correctAnswer, len(records))
+	fmt.Printf("%s You score %d out of %d.\n", reason, score, len(records))
 }
