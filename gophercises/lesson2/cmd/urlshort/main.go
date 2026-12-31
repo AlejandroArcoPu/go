@@ -11,23 +11,26 @@ import (
 )
 
 func main() {
-	yamlFile := flag.String("yamlFile", "paths.yaml", "Specify a YAML file")
+	yamlFile := flag.String("yaml", "", "Specify a YAML file")
 	paths := map[string]string{"/shop": "https://www.amazon.com/", "/social": "https://x.com"}
-
 	flag.Parse()
-	yaml, err := os.ReadFile(*yamlFile)
-	if err != nil {
-		log.Fatalf("Yaml filed can't be opened: %v", err)
-	}
 
 	mux := initMux()
-	mapHandler := urlshort.MapHandler(paths, mux)
-	yamlHandler, err := urlshort.YAMLHandler([]byte(yaml), mapHandler)
-	if err != nil {
-		log.Fatalf("Yaml Handler has an error: %v", err)
+	handler := urlshort.MapHandler(paths, mux)
+
+	if *yamlFile != "" {
+		yaml, err := os.ReadFile(*yamlFile)
+		if err != nil {
+			log.Fatalf("YAML filed can't be opened: %v", err)
+		}
+		handler, err = urlshort.YAMLHandler(yaml, handler)
+		if err != nil {
+			log.Fatalf("YAMLHandler has an error: %v", err)
+		}
+
 	}
 
-	log.Fatal(http.ListenAndServe(":8080", yamlHandler))
+	log.Fatal(http.ListenAndServe(":8080", handler))
 }
 
 func initMux() http.Handler {
