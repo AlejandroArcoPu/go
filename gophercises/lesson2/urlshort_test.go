@@ -52,7 +52,7 @@ func TestMapHandler(t *testing.T) {
 
 }
 
-func TestYamlHandler(t *testing.T) {
+func TestYAMLHandler(t *testing.T) {
 	t.Run("throw an error when YAML invalid", func(t *testing.T) {
 		yaml := `---
 foo::1
@@ -101,6 +101,85 @@ foo::1
 		fallbackHand := TestHandler{}
 
 		handler, err := YAMLHandler([]byte(yaml), &fallbackHand)
+
+		if err != nil {
+			t.Fatalf("no error expected but got one")
+		}
+
+		handler.ServeHTTP(response, request)
+
+		statusCode := response.Code
+
+		assertFallbackCalled(t, fallbackHand.calls, 1)
+		if statusCode != http.StatusOK {
+			t.Errorf("got %d, want %d", statusCode, http.StatusOK)
+		}
+	})
+
+}
+
+func TestJSONHandler(t *testing.T) {
+	t.Run("throw an error when JSON invalid", func(t *testing.T) {
+		json := `{
+	"foo: 1
+}
+`
+
+		_, err := JSONHandler([]byte(json), &TestHandler{})
+
+		if err == nil {
+			t.Error("expected an error but didn't get one")
+		}
+
+	})
+
+	t.Run("redirect when JSON is valid and path found", func(t *testing.T) {
+		data := `[
+	{
+		"path": "/shop",
+		"url": "https://www.amazon.com/"
+	},
+	{
+		"path": "/social",
+		"url": "https://x.com/"
+	}
+]`
+		request := httptest.NewRequest("GET", "/shop", nil)
+		response := httptest.NewRecorder()
+		fallbackHand := TestHandler{}
+
+		handler, err := JSONHandler([]byte(data), &fallbackHand)
+
+		if err != nil {
+			t.Fatalf("no error expected but got one")
+		}
+
+		handler.ServeHTTP(response, request)
+
+		statusCode := response.Code
+		location := response.Header().Get("Location")
+
+		assertFallbackCalled(t, fallbackHand.calls, 0)
+		assertRedirect(t, statusCode, location, "https://www.amazon.com/")
+
+	})
+
+	t.Run("call fallback when path not found", func(t *testing.T) {
+		data := `[
+	{
+		"path": "/shop",
+		"url": "https://www.amazon.com/"
+	},
+	{
+		"path": "/social",
+		"url": "https://x.com/"
+	}
+]`
+		request := httptest.NewRequest("GET", "/what", nil)
+		response := httptest.NewRecorder()
+		fallbackHand := TestHandler{}
+
+		handler, err := JSONHandler([]byte(data), &fallbackHand)
 
 		if err != nil {
 			t.Fatalf("no error expected but got one")

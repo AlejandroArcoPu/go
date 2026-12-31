@@ -1,6 +1,7 @@
 package urlshort
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/goccy/go-yaml"
@@ -17,12 +18,12 @@ func MapHandler(pathsToUrls map[string]string, fallback http.Handler) http.Handl
 }
 
 type pathUrl struct {
-	Path string `yaml:"path"`
-	Url  string `yaml:"url"`
+	Path string `yaml:"path" json:"path"`
+	Url  string `yaml:"url" json:"url"`
 }
 
-func parseYaml(yml []byte) (pathsToUrls []pathUrl, err error) {
-	err = yaml.Unmarshal(yml, &pathsToUrls)
+func parseYaml(data []byte) (pathsToUrls []pathUrl, err error) {
+	err = yaml.Unmarshal(data, &pathsToUrls)
 	if err != nil {
 		return nil, err
 	}
@@ -40,12 +41,29 @@ func buildMap(pathToUrls []pathUrl) map[string]string {
 	return pathMap
 }
 
-func YAMLHandler(yml []byte, fallback http.Handler) (http.HandlerFunc, error) {
-	parsedYaml, err := parseYaml(yml)
+func YAMLHandler(data []byte, fallback http.Handler) (http.HandlerFunc, error) {
+	parsedYaml, err := parseYaml(data)
 	if err != nil {
 		return nil, err
 	}
 
 	pathMap := buildMap(parsedYaml)
+	return MapHandler(pathMap, fallback), nil
+}
+
+func parseJson(data []byte) (pathsToUrl []pathUrl, err error) {
+	err = json.Unmarshal(data, &pathsToUrl)
+	if err != nil {
+		return nil, err
+	}
+	return
+}
+
+func JSONHandler(data []byte, fallback http.Handler) (http.HandlerFunc, error) {
+	parsedJson, err := parseJson(data)
+	if err != nil {
+		return nil, err
+	}
+	pathMap := buildMap(parsedJson)
 	return MapHandler(pathMap, fallback), nil
 }
