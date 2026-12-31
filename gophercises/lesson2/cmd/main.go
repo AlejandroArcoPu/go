@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"urlshort"
+
+	urlshort "github.com/go/gophercises/lesson2"
 )
 
 func main() {
