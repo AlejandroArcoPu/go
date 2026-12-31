@@ -1,22 +1,25 @@
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 
 	urlshort "github.com/AlejandroArcoPu/go/gophercises/lesson2"
 )
 
 func main() {
+	yamlFile := flag.String("yamlFile", "paths.yaml", "Specify a YAML file")
 	paths := map[string]string{"/shop": "https://www.amazon.com/", "/social": "https://x.com"}
-	yaml := `
-- path: /insta
-  url: "https://instagram.com"
 
-- path: /what
-  url: "https://whatsapp.com"	
-`
+	flag.Parse()
+	yaml, err := os.ReadFile(*yamlFile)
+	if err != nil {
+		log.Fatalf("Yaml filed can't be opened: %v", err)
+	}
+
 	mux := initMux()
 	mapHandler := urlshort.MapHandler(paths, mux)
 	yamlHandler, err := urlshort.YAMLHandler([]byte(yaml), mapHandler)
