@@ -1,4 +1,4 @@
-module github.com/go/gophercises/lesson2
+module github.com/AlejandroArcoPu/go/gophercises/lesson2
 
 go 1.27.5
 

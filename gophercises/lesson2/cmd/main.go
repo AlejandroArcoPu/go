@@ -5,7 +5,7 @@ import (
 	"log"
 	"net/http"
 
-	urlshort "github.com/go/gophercises/lesson2"
+	urlshort "github.com/AlejandroArcoPu/go/gophercises/lesson2"
 )
 
 func main() {
