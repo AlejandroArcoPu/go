@@ -12,6 +12,7 @@ import (
 
 func main() {
 	yamlFile := flag.String("yaml", "", "Specify a YAML file")
+	jsonFile := flag.String("json", "", "Specify a JSON file")
 	paths := map[string]string{"/shop": "https://www.amazon.com/", "/social": "https://x.com"}
 	flag.Parse()
 
@@ -27,7 +28,17 @@ func main() {
 		if err != nil {
 			log.Fatalf("YAMLHandler has an error: %v", err)
 		}
+	}
 
+	if *jsonFile != "" {
+		data, err := os.ReadFile(*jsonFile)
+		if err != nil {
+			log.Fatalf("JSON filed can't be opened: %v", err)
+		}
+		handler, err = urlshort.JSONHandler(data, handler)
+		if err != nil {
+			log.Fatalf("JSONHandler has an error: %v", err)
+		}
 	}
 
 	log.Fatal(http.ListenAndServe(":8080", handler))
